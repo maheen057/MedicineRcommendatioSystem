@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medicine Recommendation System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Arial", sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+
+      /* Navigation Styles */
+      .navbar {
+        background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-brand {
+        color: white;
+        font-size: 1.5em;
+        font-weight: bold;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 20px;
+      }
+
+      .nav-link {
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .nav-link:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .nav-link.active {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .form-section {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #495057;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s ease;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+      }
+
+      .message {
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .success {
+        background: #d1edff;
+        color: #004085;
+        border: 1px solid #b8daff;
+      }
+
+      .result-section {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 30px;
+        margin-top: 30px;
+      }
+
+      .disease-header {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+        text-align: center;
+      }
+
+      .disease-header h2 {
+        font-size: 2em;
+        margin-bottom: 10px;
+      }
+
+      .info-section {
+        margin-bottom: 25px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+      }
+
+      .info-section h3 {
+        color: #495057;
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #667eea;
+      }
+
+      .precautions-list,
+      .medications-list,
+      .diet-list,
+      .workout-list {
+        list-style: none;
+      }
+
+      .precautions-list li,
+      .medications-list li,
+      .diet-list li,
+      .workout-list li {
+        background: white;
+        margin: 8px 0;
+        padding: 12px 15px;
+        border-radius: 6px;
+        border-left: 4px solid #667eea;
+      }
+
+      .example-symptoms {
+        background: #e7f3ff;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+
+      .symptom-examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .symptom-example {
+        background: #667eea;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.9em;
+        cursor: pointer;
+      }
+
+      .symptom-example:hover {
+        background: #5a6fd8;
+      }
+
+      /* Info Page Styles */
+      .info-page {
+        display: none;
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      .info-page.active {
+        display: block;
+      }
+
+      .info-page h2 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 10px;
+      }
+
+      .info-page h3 {
+        color: #495057;
+        margin: 20px 0 10px 0;
+      }
+
+      .info-page p {
+        margin-bottom: 15px;
+        line-height: 1.8;
+      }
+
+      .info-page ul {
+        margin-left: 20px;
+        margin-bottom: 20px;
+      }
+
+      .info-page li {
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Navigation Bar -->
+      <nav class="navbar">
+        <div class="nav-brand">🏥 HealthCare</div>
+        <div class="nav-links">
+          <a href="#" class="nav-link active" data-page="home">Home</a>
+          <a href="#" class="nav-link" data-page="about">About</a>
+          <a href="#" class="nav-link" data-page="contact">Contact</a>
+          <a href="#" class="nav-link" data-page="blog">Blog</a>
+        </div>
+      </nav>
+
+      <div class="header">
+        <h1>🏥 Medicine Recommendation System</h1>
+        <p>Get personalized health recommendations based on your symptoms</p>
+      </div>
+
+      <div class="content">
+        <!-- Home Page (Main Form) -->
+        <div id="home-page" class="info-page active">
+          <div class="form-section">
+            <h2>Enter Your Symptoms</h2>
+            <p>
+              Type your symptoms separated by commas (e.g., fever, cough,
+              headache)
+            </p>
+
+            <form method="POST" action="/predict">
+              <div class="form-group">
+                <label for="symptoms">Symptoms:</label>
+                <input
+                  type="text"
+                  id="symptoms"
+                  name="symptoms"
+                  placeholder="fever, cough, headache, fatigue..."
+                  required
+                />
+              </div>
+              <button type="submit">
+                🔍 Predict Disease & Get Recommendations
+              </button>
+            </form>
+
+            {% if message %}
+            <div class="message error">{{ message }}</div>
+            {% endif %}
+
+            <div class="example-symptoms">
+              <h4>💡 Try these examples:</h4>
+              <div class="symptom-examples">
+                <div
+                  class="symptom-example"
+                  onclick="document.getElementById('symptoms').value='fever,cough,headache'"
+                >
+                  fever,cough,headache
+                </div>
+                <div
+                  class="symptom-example"
+                  onclick="document.getElementById('symptoms').value='itching,skin_rash'"
+                >
+                  itching,skin_rash
+                </div>
+                <div
+                  class="symptom-example"
+                  onclick="document.getElementById('symptoms').value='headache,nausea,vomiting'"
+                >
+                  headache,nausea,vomiting
+                </div>
+                <div
+                  class="symptom-example"
+                  onclick="document.getElementById('symptoms').value='joint_pain,swelling_joints'"
+                >
+                  joint_pain,swelling_joints
+                </div>
+                <div
+                  class="symptom-example"
+                  onclick="document.getElementById('symptoms').value='chest_pain,breathlessness'"
+                >
+                  chest_pain,breathlessness
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {% if predicted_disease %}
+          <div class="result-section">
+            <div class="disease-header">
+              <h2>🎯 Predicted Disease: {{ predicted_disease }}</h2>
+            </div>
+
+            <div class="info-section">
+              <h3>📋 Description</h3>
+              <p>{{ dis_des }}</p>
+            </div>
+
+            <div class="info-section">
+              <h3>🛡️ Precautions</h3>
+              <ul class="precautions-list">
+                {% for precaution in my_precautions %}
+                <li>{{ precaution }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="info-section">
+              <h3>💊 Medications</h3>
+              <ul class="medications-list">
+                {% for medication in medications %}
+                <li>{{ medication }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="info-section">
+              <h3>🥗 Recommended Diet</h3>
+              <ul class="diet-list">
+                {% for diet in my_diet %}
+                <li>{{ diet }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+
+            <div class="info-section">
+              <h3>💪 Workout Recommendations</h3>
+              <ul class="workout-list">
+                {% for exercise in workout %}
+                <li>{{ exercise }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- About Page -->
+        <div id="about-page" class="info-page">
+          <h2>About Our Medicine Recommendation System</h2>
+          <p>
+            Welcome to our AI-powered Medicine Recommendation System! Our
+            platform uses advanced machine learning algorithms to provide
+            personalized health recommendations based on your symptoms.
+          </p>
+
+          <h3>🌟 Features:</h3>
+          <ul>
+            <li>AI-powered disease prediction</li>
+            <li>Personalized medication recommendations</li>
+            <li>Customized diet plans</li>
+            <li>Exercise and workout suggestions</li>
+            <li>Preventive care guidelines</li>
+          </ul>
+
+          <h3>🔬 How It Works:</h3>
+          <p>
+            Our system analyzes your symptoms using a comprehensive medical
+            database and machine learning models to provide accurate predictions
+            and recommendations.
+          </p>
+
+          <h3>⚠️ Important Note:</h3>
+          <p>
+            This system is designed for informational purposes only. Always
+            consult with a qualified healthcare professional for medical
+            diagnosis and treatment.
+          </p>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact-page" class="info-page">
+          <h2>Contact Us</h2>
+          <p>
+            We'd love to hear from you! Get in touch with us through any of the
+            following methods:
+          </p>
+
+          <h3>📞 Contact Information:</h3>
+          <ul>
+            <li><strong>Email:</strong> healthcare@medsystem.com</li>
+            <li><strong>Phone:</strong> +91 0123456789</li>
+            <li>
+              <strong>Address:</strong> 123 Health Street, Medical City, MC
+              12345
+            </li>
+            <li><strong>Emergency:</strong> 911 (For medical emergencies)</li>
+          </ul>
+
+          <h3>🕒 Office Hours:</h3>
+          <ul>
+            <li>Monday - Friday: 9:00 AM - 6:00 PM</li>
+            <li>Saturday: 10:00 AM - 4:00 PM</li>
+            <li>Sunday: Closed</li>
+          </ul>
+
+          <h3>💬 Quick Support:</h3>
+          <p>
+            For immediate assistance with our platform, please use the live chat
+            feature or send us an email.
+          </p>
+        </div>
+
+        <!-- Blog Page -->
+        <div id="blog-page" class="info-page">
+          <h2>Health & Wellness Blog</h2>
+          <p>
+            Stay updated with the latest health tips, medical news, and wellness
+            advice from our experts.
+          </p>
+
+          <h3>📚 Latest Articles:</h3>
+          <ul>
+            <li>
+              <strong>Understanding Common Cold vs Flu:</strong> Learn the
+              differences and how to treat them effectively.
+            </li>
+            <li>
+              <strong>Nutrition for Immune System:</strong> Discover foods that
+              boost your immunity naturally.
+            </li>
+            <li>
+              <strong>Exercise for Joint Health:</strong> Best workouts for
+              maintaining healthy joints.
+            </li>
+            <li>
+              <strong>Mental Wellness Tips:</strong> Strategies for maintaining
+              good mental health.
+            </li>
+            <li>
+              <strong>Preventive Healthcare:</strong> Why regular check-ups are
+              important.
+            </li>
+          </ul>
+
+          <h3>🔍 Coming Soon:</h3>
+          <p>We're constantly working on new articles about:</p>
+          <ul>
+            <li>Seasonal allergies management</li>
+            <li>Healthy eating on a budget</li>
+            <li>Home remedies for common ailments</li>
+            <li>Fitness routines for different age groups</li>
+          </ul>
+
+          <p>Check back regularly for new content and health insights!</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Navigation functionality
+      document.addEventListener("DOMContentLoaded", function () {
+        const navLinks = document.querySelectorAll(".nav-link");
+        const pages = document.querySelectorAll(".info-page");
+
+        navLinks.forEach((link) => {
+          link.addEventListener("click", function (e) {
+            e.preventDefault();
+
+            // Remove active class from all links and pages
+            navLinks.forEach((nav) => nav.classList.remove("active"));
+            pages.forEach((page) => page.classList.remove("active"));
+
+            // Add active class to clicked link
+            this.classList.add("active");
+
+            // Show corresponding page
+            const pageId = this.getAttribute("data-page") + "-page";
+            document.getElementById(pageId).classList.add("active");
+          });
+        });
+
+        // Add click handlers for symptom examples
+        document.querySelectorAll(".symptom-example").forEach((item) => {
+          item.addEventListener("click", function () {
+            document.getElementById("symptoms").value = this.textContent;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
